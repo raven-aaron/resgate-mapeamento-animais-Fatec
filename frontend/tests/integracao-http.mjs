@@ -13,9 +13,10 @@ const base=process.env.TEST_BASE_URL||"http://127.0.0.1:3000";
 const senha="SenhaCI-SomenteRunner2026!";
 const origem=new URL(base).origin;
 
-async function chamar(caminho,{method="GET",cookie,body,origin=origem}={}){
+async function chamar(caminho,{method="GET",cookie,body,origin=origem,perfil}={}){
   const headers={};
   if(cookie)headers.cookie=cookie;
+  if(perfil)headers["X-Resgate-Perfil"]=perfil;
   if(method!=="GET"){
     headers.origin=origin;
     if(body!==undefined)headers["content-type"]="application/json";
@@ -65,10 +66,13 @@ async function executar(){
   const terceiro=await cadastrar("Terceiro Teste CI","ci-terceiro@example.invalid","15966665555");
   exigirStatus(await chamar("/api/admin/ocorrencias",{cookie:autor}),403,"Cookie cidadão não habilita administração");
   const adm=exigirStatus(await chamar("/api/auth/login",{
-    method:"POST",body:{email:"ci-admin@example.invalid",senha,admin:true}
+    method:"POST",cookie:autor,body:{email:"ci-admin@example.invalid",senha,admin:true}
   }),200,"Login administrativo");
   const administrador=cookieDe(adm,"resgate_admin_sessao");
-  const meuAdm=exigirStatus(await chamar("/api/auth/admin/me",{cookie:administrador}),200,"Sessão administrativa");
+  const cookiesSimultaneos=autor+"; "+administrador;
+  const meuCidadao=exigirStatus(await chamar("/api/auth/me",{cookie:cookiesSimultaneos}),200,"Cidadão permanece conectado após login ADM");
+  assert.equal(meuCidadao.dados.usuario?.email,"ci-autor@example.invalid");
+  const meuAdm=exigirStatus(await chamar("/api/auth/admin/me",{cookie:cookiesSimultaneos}),200,"Sessão administrativa");
   assert.ok(meuAdm.dados.usuario?.adminResgate,"Permissão ADMIN/RESGATE ausente");
   const admComCookieComum=await chamar("/api/auth/admin/me",{cookie:autor});
   assert.equal(admComCookieComum.dados.usuario,null,"Sessão cidadã não vira administrativa");
@@ -126,17 +130,21 @@ async function executar(){
     method:"POST",cookie:interessado,body:{ocorrencia:Number(encontradoAdmin.id)}
   }),200,"Interessado inicia conversa com administrador");
   const idChatAdmin=Number(conversaAdmin.dados.id);
-  exigirStatus(await chamar("/api/conversas",{cookie:administrador}),200,"Admin consulta suas conversas");
+  const caixaAdmin=exigirStatus(await chamar("/api/conversas",{cookie:cookiesSimultaneos,perfil:"administrador"}),200,"Admin consulta suas conversas");
+  assert.ok(caixaAdmin.dados.conversas.some(c=>Number(c.id)===idChatAdmin),"Conversa administrativa ausente");
+  const caixaCidadao=exigirStatus(await chamar("/api/conversas",{cookie:cookiesSimultaneos}),200,"Cidadão consulta suas próprias conversas");
+  assert.ok(!caixaCidadao.dados.conversas.some(c=>Number(c.id)===idChatAdmin),"Conversa administrativa vazou para o cidadão");
+  exigirStatus(await chamar("/api/conversas",{cookie:autor,perfil:"administrador"}),401,"Contexto administrativo exige sessão ADM");
   exigirStatus(await chamar("/api/conversas/"+idChatAdmin+"/mensagens",{
     method:"POST",cookie:interessado,body:{conteudo:"Encontrei um animal parecido"}
   }),201,"Interessado escreve ao administrador");
-  const avisosAdmin=exigirStatus(await chamar("/api/notificacoes",{cookie:administrador}),200,"Admin recebe notificações");
+  const avisosAdmin=exigirStatus(await chamar("/api/notificacoes",{cookie:cookiesSimultaneos,perfil:"administrador"}),200,"Admin recebe notificações");
   assert.ok(Number(avisosAdmin.dados.mensagensNaoLidas)>0,"Mensagem ao admin não foi notificada");
   exigirStatus(await chamar("/api/conversas/"+idChatAdmin+"/mensagens",{
-    cookie:administrador
+    cookie:cookiesSimultaneos,perfil:"administrador"
   }),200,"Admin lê conversa de ocorrência própria");
   exigirStatus(await chamar("/api/conversas/"+idChatAdmin+"/mensagens",{
-    method:"POST",cookie:administrador,body:{conteudo:"Obrigado, vamos conferir!"}
+    method:"POST",cookie:cookiesSimultaneos,perfil:"administrador",body:{conteudo:"Obrigado, vamos conferir!"}
   }),201,"Admin responde pelo chat");
   const chatRetorno=exigirStatus(await chamar("/api/conversas/"+idChatAdmin+"/mensagens",{
     cookie:interessado
@@ -163,7 +171,7 @@ async function executar(){
   }),200,"Confirmar leitura");
   const lidas=exigirStatus(await chamar("/api/notificacoes",{cookie:autor}),200,"Contador após leitura");
   assert.equal(Number(lidas.dados.mensagensNaoLidas),0,"Leitura não zerou o contador");
-  exigirStatus(await chamar("/api/auth/logout",{method:"POST",cookie:autor}),200,"Logout de cidadão");
+  exigirStatus(await chamar("/api/auth/logout",{method:"POST",cookie:cookiesSimultaneos}),200,"Logout de cidadão");
   const encerrada=exigirStatus(await chamar("/api/auth/me",{cookie:autor}),200,"Conferir sessão revogada");
   assert.equal(encerrada.dados.usuario,null,"Token revogado permaneceu válido");
   exigirStatus(await chamar("/api/admin/ocorrencias",{cookie:administrador}),200,"Sessão ADM segue independente");
@@ -171,6 +179,11 @@ async function executar(){
     method:"PATCH",cookie:administrador,origin:"https://origem-invalida.example",
     body:{id,acao:"OCULTAR",motivo:"Teste da origem"}
   }),403,"CSRF por origem rejeitado");
+  const cookiesTerceiro=terceiro+"; "+administrador;
+  exigirStatus(await chamar("/api/auth/admin/logout",{method:"POST",cookie:cookiesTerceiro}),200,"Logout de administrador");
+  const terceiroAtivo=exigirStatus(await chamar("/api/auth/me",{cookie:cookiesTerceiro}),200,"Cidadão permanece conectado após logout ADM");
+  assert.equal(terceiroAtivo.dados.usuario?.email,"ci-terceiro@example.invalid");
+  exigirStatus(await chamar("/api/admin/ocorrencias",{cookie:cookiesTerceiro}),403,"Sessão administrativa revogada");
   console.log("OK: cadastro, sessões independentes, moderação, mapa, CRUD protegido, chat, leitura, notificações e logout.");
 }
 for(let tentativa=0;tentativa<60;tentativa++){
