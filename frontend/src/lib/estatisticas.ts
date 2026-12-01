@@ -12,8 +12,8 @@ export const PERIODOS = [
 export type Periodo = typeof PERIODOS[number][0];
 export type Especie = "todos" | "cachorro" | "gato";
 export type Tipo = "todos" | "perdido" | "encontrado";
-export type FiltrosEstatisticas = { periodo: Periodo; especie: Especie; tipo: Tipo; inicio: string; fim: string };
-type Registro = Pick<Ocorrencia, "data" | "especie" | "tipo" | "status_aprovacao" | "status_caso">;
+export type FiltrosEstatisticas = { periodo: Periodo; especie: Especie; tipo: Tipo; regiao: string; inicio: string; fim: string };
+type Registro = Pick<Ocorrencia, "data" | "especie" | "tipo" | "status_aprovacao" | "status_caso" | "bairro">;
 const DIA = 86_400_000;
 
 export function hojeVotorantim(agora = new Date()): string {
@@ -42,6 +42,14 @@ export function validarIntervalo(filtros: FiltrosEstatisticas, hoje: string): st
   return "";
 }
 
+export function listarRegioes(registros: readonly Registro[]): string[] {
+  return [...new Set(registros
+    .filter(item => item.status_aprovacao === "APROVADO")
+    .map(item => item.bairro?.trim())
+    .filter((bairro): bairro is string => Boolean(bairro)))]
+    .sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
+
 export function filtrarEstatisticas<T extends Registro>(registros: readonly T[], filtros: FiltrosEstatisticas, hoje: string): T[] {
   if (validarIntervalo(filtros, hoje)) return [];
   const fimHoje = dataUtc(hoje);
@@ -50,6 +58,7 @@ export function filtrarEstatisticas<T extends Registro>(registros: readonly T[],
     if (item.status_aprovacao !== "APROVADO") return false;
     if (filtros.especie !== "todos" && item.especie.toLocaleLowerCase("pt-BR") !== filtros.especie) return false;
     if (filtros.tipo !== "todos" && item.tipo !== (filtros.tipo === "perdido" ? "PERDIDO" : "ENCONTRADO")) return false;
+    if (filtros.regiao && item.bairro?.trim() !== filtros.regiao) return false;
     if (filtros.periodo === "todos") return true;
     const data = dataUtc(item.data);
     if (data === null) return false;

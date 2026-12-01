@@ -5,12 +5,13 @@ import { listarOcorrenciasAdministrativas } from "../../lib/frontend-api";
 import type { Ocorrencia } from "../../lib/tipos";
 import styles from "./PainelEstatisticas.module.css";
 
-import { PERIODOS, hojeVotorantim, filtrarEstatisticas, indicadoresEstatisticas, validarIntervalo, type Periodo, type Especie, type Tipo } from "../../lib/estatisticas";
+import { PERIODOS, hojeVotorantim, filtrarEstatisticas, indicadoresEstatisticas, listarRegioes, validarIntervalo, type Periodo, type Especie, type Tipo } from "../../lib/estatisticas";
 
 export default function PainelEstatisticas() {
   const [periodoFiltro, setPeriodoFiltro] = useState<Periodo>("todos");
   const [especieFiltro, setEspecieFiltro] = useState<Especie>("todos");
   const [tipoFiltro, setTipoFiltro] = useState<Tipo>("todos");
+  const [regiaoFiltro, setRegiaoFiltro] = useState("");
   const [inicio, setInicio] = useState("");
   const [fim, setFim] = useState("");
   const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
@@ -37,7 +38,8 @@ export default function PainelEstatisticas() {
   }, []);
 
   const hoje = hojeVotorantim();
-  const filtros = useMemo(() => ({ periodo: periodoFiltro, especie: especieFiltro, tipo: tipoFiltro, inicio, fim }), [periodoFiltro, especieFiltro, tipoFiltro, inicio, fim]);
+  const filtros = useMemo(() => ({ periodo: periodoFiltro, especie: especieFiltro, tipo: tipoFiltro, regiao: regiaoFiltro, inicio, fim }), [periodoFiltro, especieFiltro, tipoFiltro, regiaoFiltro, inicio, fim]);
+  const regioes = useMemo(() => listarRegioes(ocorrencias), [ocorrencias]);
   const erroIntervalo = validarIntervalo(filtros, hoje);
   const dadosFiltrados = useMemo(() => filtrarEstatisticas(ocorrencias, filtros, hoje), [ocorrencias, filtros, hoje]);
   const indicadores = indicadoresEstatisticas(dadosFiltrados);
@@ -51,7 +53,7 @@ export default function PainelEstatisticas() {
     acumulado[bairro] = (acumulado[bairro] || 0) + 1;
     return acumulado;
   }, {});
-  const rankingBairros = Object.entries(contagemBairros).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const rankingBairros = Object.entries(contagemBairros).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR"));
   const maiorBairro = Math.max(1, ...rankingBairros.map(([, quantidade]) => quantidade));
 
   return (
@@ -87,6 +89,13 @@ export default function PainelEstatisticas() {
             <option value="todos">Todos os animais</option>
             <option value="perdido">Animais perdidos</option>
             <option value="encontrado">Animais encontrados</option>
+          </select>
+        </label>
+        <label className={styles.grupoFiltro}>
+          <span>Região</span>
+          <select value={regiaoFiltro} onChange={evento => setRegiaoFiltro(evento.target.value)}>
+            <option value="">Todas as regiões</option>
+            {regioes.map(bairro => <option key={bairro} value={bairro}>{bairro}</option>)}
           </select>
         </label>
         {periodoFiltro === "personalizado" && <>
