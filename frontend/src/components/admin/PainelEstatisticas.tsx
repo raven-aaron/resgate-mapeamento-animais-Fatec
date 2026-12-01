@@ -5,23 +5,14 @@ import { listarOcorrenciasAdministrativas } from "../../lib/frontend-api";
 import type { Ocorrencia } from "../../lib/tipos";
 import styles from "./PainelEstatisticas.module.css";
 
-type Periodo = "todos" | "7dias" | "30dias";
-type Especie = "todos" | "cachorro" | "gato";
-type Tipo = "todos" | "perdido" | "encontrado";
-
-function dataDoEvento(valor: string) {
-  const data = String(valor).slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return null;
-  const [ano, mes, dia] = data.split("-").map(Number);
-  const dataUtc = new Date(Date.UTC(ano, mes - 1, dia));
-  if (dataUtc.getUTCFullYear() !== ano || dataUtc.getUTCMonth() !== mes - 1 || dataUtc.getUTCDate() !== dia) return null;
-  return dataUtc.getTime();
-}
+import { PERIODOS, hojeVotorantim, filtrarEstatisticas, indicadoresEstatisticas, validarIntervalo, type Periodo, type Especie, type Tipo } from "../../lib/estatisticas";
 
 export default function PainelEstatisticas() {
   const [periodoFiltro, setPeriodoFiltro] = useState<Periodo>("todos");
   const [especieFiltro, setEspecieFiltro] = useState<Especie>("todos");
   const [tipoFiltro, setTipoFiltro] = useState<Tipo>("todos");
+  const [inicio, setInicio] = useState("");
+  const [fim, setFim] = useState("");
   const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
@@ -45,28 +36,15 @@ export default function PainelEstatisticas() {
     };
   }, []);
 
-  const dadosFiltrados = useMemo(() => {
-    const hoje = new Date();
-    const hojeUtc = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-    const limiteDias = periodoFiltro === "7dias" ? 7 : periodoFiltro === "30dias" ? 30 : null;
-
-    return ocorrencias.filter((ocorrencia) => {
-      if (especieFiltro !== "todos" && ocorrencia.especie.toLocaleLowerCase("pt-BR") !== especieFiltro) return false;
-      if (tipoFiltro !== "todos" && ocorrencia.tipo !== (tipoFiltro === "perdido" ? "PERDIDO" : "ENCONTRADO")) return false;
-      if (limiteDias === null) return true;
-
-      const dataEvento = dataDoEvento(ocorrencia.data);
-      if (dataEvento === null) return false;
-      const dias = (hojeUtc - dataEvento) / 86_400_000;
-      return dias >= 0 && dias <= limiteDias;
-    });
-  }, [ocorrencias, periodoFiltro, especieFiltro, tipoFiltro]);
+  const hoje = hojeVotorantim();
+  const filtros = useMemo(() => ({ periodo: periodoFiltro, especie: especieFiltro, tipo: tipoFiltro, inicio, fim }), [periodoFiltro, especieFiltro, tipoFiltro, inicio, fim]);
+  const erroIntervalo = validarIntervalo(filtros, hoje);
+  const dadosFiltrados = useMemo(() => filtrarEstatisticas(ocorrencias, filtros, hoje), [ocorrencias, filtros, hoje]);
+  const indicadores = indicadoresEstatisticas(dadosFiltrados);
 
   const total = dadosFiltrados.length;
   const totalCachorros = dadosFiltrados.filter((item) => item.especie.toLocaleLowerCase("pt-BR") === "cachorro").length;
   const totalGatos = dadosFiltrados.filter((item) => item.especie.toLocaleLowerCase("pt-BR") === "gato").length;
-  const totalPerdidos = dadosFiltrados.filter((item) => item.tipo === "PERDIDO" && item.status_caso === "ABERTO").length;
-  const totalEncontrados = dadosFiltrados.filter((item) => item.tipo === "ENCONTRADO").length;
   const porcentagem = (valor: number) => total ? Math.round(valor / total * 100) : 0;
   const contagemBairros = dadosFiltrados.reduce<Record<string, number>>((acumulado, item) => {
     const bairro = item.bairro?.trim() || "Bairro não informado";
@@ -83,11 +61,10 @@ export default function PainelEstatisticas() {
           <span>Período</span>
           <select value={periodoFiltro} onChange={(evento) => {
             const valor = evento.target.value;
-            if (valor === "todos" || valor === "7dias" || valor === "30dias") setPeriodoFiltro(valor);
+            const periodo = PERIODOS.find(([chave]) => chave === valor);
+            if (periodo) setPeriodoFiltro(periodo[0]);
           }}>
-            <option value="todos">Todos os registros</option>
-            <option value="7dias">Últimos 7 dias</option>
-            <option value="30dias">Últimos 30 dias</option>
+            {PERIODOS.map(([chave, rotulo]) => <option key={chave} value={chave}>{rotulo}</option>)}
           </select>
         </label>
         <label className={styles.grupoFiltro}>
@@ -107,25 +84,44 @@ export default function PainelEstatisticas() {
             const valor = evento.target.value;
             if (valor === "todos" || valor === "perdido" || valor === "encontrado") setTipoFiltro(valor);
           }}>
-            <option value="todos">Todos os tipos</option>
-            <option value="perdido">Perdidos</option>
-            <option value="encontrado">Encontrados</option>
+            <option value="todos">Todos os animais</option>
+            <option value="perdido">Animais perdidos</option>
+            <option value="encontrado">Animais encontrados</option>
           </select>
         </label>
+        {periodoFiltro === "personalizado" && <>
+          <label className={styles.grupoFiltro}>
+            <span>Data inicial da ocorrência</span>
+            <input type="date" value={inicio} max={fim || hoje} onChange={evento => setInicio(evento.target.value)} />
+          </label>
+          <label className={styles.grupoFiltro}>
+            <span>Data final da ocorrência</span>
+            <input type="date" value={fim} min={inicio || undefined} max={hoje} onChange={evento => setFim(evento.target.value)} />
+          </label>
+        </>}
       </div>
 
       {erro && <p className="note note-warning" role="alert">{erro}</p>}
       {carregando && <p role="status">Carregando estatísticas...</p>}
-      {!carregando && !erro && <p className={styles.notaDados}>
-        Indicadores calculados com as ocorrências aprovadas obtidas de todas as páginas administrativas.
-      </p>}
+      {!carregando && !erro && <>
+        <div className={styles.legenda}>
+          <p className={styles.notaDados}>Base: ocorrências aprovadas e não excluídas, de acordo com os filtros selecionados.</p>
+          <p className={styles.notaDados}>Período pela data da ocorrência (perda ou encontro). Indicadores com zero registros são ocultados.</p>
+        </div>
+        {erroIntervalo ? <p role="status" className={styles.semResultados}>{erroIntervalo}</p> : total === 0 ? (
+          <p role="status" className={styles.semResultados}>Nenhuma ocorrência aprovada para os filtros selecionados.</p>
+        ) : (
+          <div className={styles.gridKpis} aria-label="Indicadores das ocorrências filtradas">
+            {indicadores.map(card => <article key={card.id} className={styles.cardKpi}>
+              <p className={styles.valorKpi}>{card.valor}</p>
+              <h2 className={styles.tituloKpi}>{card.titulo}</h2>
+              <p className={styles.descricaoKpi}>{card.descricao}</p>
+            </article>)}
+          </div>
+        )}
+      </>}
 
-      <div className={styles.gridKpis}>
-        <article className={styles.cardKpi}><p className={styles.valorKpi}>{total}</p><h2 className={styles.tituloKpi}>Casos aprovados</h2></article>
-        <article className={styles.cardKpi}><p className={styles.valorKpi}>{totalPerdidos}</p><h2 className={styles.tituloKpi}>Perdidos ativos</h2></article>
-        <article className={styles.cardKpi}><p className={styles.valorKpi}>{totalEncontrados}</p><h2 className={styles.tituloKpi}>Ocorrências de encontrados</h2></article>
-      </div>
-
+      {!carregando && !erro && !erroIntervalo && total > 0 &&
       <div className={styles.containerGraficos}>
         <section className={styles.cardGrafico}>
           <h2 className={styles.tituloGrafico}>Distribuição por espécie</h2>
@@ -143,7 +139,7 @@ export default function PainelEstatisticas() {
           </div>
         </section>
         <section className={styles.cardGrafico}>
-          <h2 className={styles.tituloGrafico}>Casos por região (Votorantim)</h2>
+          <h2 className={styles.tituloGrafico}>Ocorrências por bairro (Votorantim) — 5 principais</h2>
           <div className={styles.listaBairros}>
             {rankingBairros.length
               ? rankingBairros.map(([bairro, quantidade]) => (
@@ -158,7 +154,7 @@ export default function PainelEstatisticas() {
               : <p className={styles.semResultados}>Nenhum caso nos filtros selecionados.</p>}
           </div>
         </section>
-      </div>
+      </div>}
     </div>
   );
 }
