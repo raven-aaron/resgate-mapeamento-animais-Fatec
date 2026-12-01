@@ -61,9 +61,19 @@ async function executar(){
   assert.deepEqual(visitante.dados.ocorrencias,[],"Banco isolado deve começar sem ocorrências");
   exigirStatus(await chamar("/api/admin/ocorrencias"),403,"Visitante não é administrador");
   exigirStatus(await chamar("/api/conversas",{method:"POST",body:{ocorrencia:1}}),401,"Visitante não abre chat");
+  for(const rota of ["/registro-pet-perdido","/registro-pet-encontrado"]){
+    const r=exigirStatus(await chamar(rota),307,"Visitante precisa entrar antes de preencher "+rota);
+    const destino=new URL(r.headers.get("location"),base);
+    assert.equal(destino.pathname,"/login");
+    assert.equal(destino.searchParams.get("retorno"),rota);
+  }
+  exigirStatus(await chamar("/api/ocorrencias",{method:"POST",body:{}}),401,"Visitante não cadastra ocorrência");
   const autor=await cadastrar("Autor Teste CI","ci-autor@example.invalid","15988887777");
   const interessado=await cadastrar("Interessado Teste CI","ci-interessado@example.invalid","15977776666");
   const terceiro=await cadastrar("Terceiro Teste CI","ci-terceiro@example.invalid","15966665555");
+  for(const rota of ["/registro-pet-perdido","/registro-pet-encontrado"]){
+    exigirStatus(await chamar(rota,{cookie:autor}),200,"Cidadão conectado pode preencher "+rota);
+  }
   exigirStatus(await chamar("/api/admin/ocorrencias",{cookie:autor}),403,"Cookie cidadão não habilita administração");
   const adm=exigirStatus(await chamar("/api/auth/login",{
     method:"POST",cookie:autor,body:{email:"ci-admin@example.invalid",senha,admin:true}
@@ -122,6 +132,8 @@ async function executar(){
   const publicas=exigirStatus(await chamar("/api/ocorrencias"),200,"Consulta pública");
   assert.ok(publicas.dados.ocorrencias.some(v=>Number(v.id)===id),"Animal aprovado não apareceu no mapa");
   exigirStatus(await chamar("/api/ocorrencias/"+id),200,"Cartaz aprovado");
+  exigirStatus(await chamar("/ocorrencias/"+id),200,"Cartaz público sem login");
+  exigirStatus(await chamar("/api/conversas",{method:"POST",body:{ocorrencia:id}}),401,"Visitante não contata anunciante");
 
   // O administrador também pode ser autor de animal encontrado e receber mensagens.
   const encontradoAdmin=publicas.dados.ocorrencias.find(v=>v.nome==="Animal encontrado ADM CI");
