@@ -536,3 +536,28 @@ body.modo-alto-contraste .edicao-contexto {background:#292929;color:#fff;border-
 @media (min-width: 601px) {
   .action-row-form > :last-child { margin-left: auto; }
 }
+
+@media (max-width: 600px) {
+  .action-row.action-row-form,
+  .orientacoes-acoes {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    reading-flow: flex-visual;
+  }
+
+  .action-row.action-row-form > :is(a, button),
+  .orientacoes-acoes > button {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .action-row.action-row-navigation {
+    flex-direction: column;
+    align-items: stretch;
+    reading-flow: flex-visual;
+  }
+
+  .action-row-navigation > :first-child {
+    order: 1;
+  }
+}

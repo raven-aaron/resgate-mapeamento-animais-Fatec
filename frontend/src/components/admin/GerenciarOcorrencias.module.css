@@ -100,3 +100,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 600px) {
+  .acoesFiltro {
+    reading-flow: grid-rows;
+  }
+
+  .acoesFiltro > button[type="submit"] {
+    order: -1;
+  }
+}

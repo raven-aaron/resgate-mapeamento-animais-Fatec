@@ -41,7 +41,7 @@ export default function CaixaEntrada({ administrativo = false }: { administrativ
       <span className="eyebrow">{administrativo ? "Área administrativa" : "Área do usuário"}</span>
       <h1>MINHAS CONVERSAS</h1>
     </div>
-    <div className="action-row" style={{marginBottom:20}}>
+    <div className="action-row action-row-navigation" style={{marginBottom:20}}>
       <CustomButton href={prefixo + "/minha-conta"} variant="gray">VOLTAR AO PERFIL</CustomButton>
       <CustomButton type="button" variant={permissao==="granted"?"outline":"green"} onClick={()=>void ativarAvisos()}>
         {permissao==="granted"?"AVISOS DO NAVEGADOR ATIVADOS":"ATIVAR AVISOS DO NAVEGADOR"}

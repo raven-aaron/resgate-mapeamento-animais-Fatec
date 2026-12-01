@@ -116,3 +116,26 @@ describe("auditoria transversal de botões: navegação, ação e estado", () =>
     expect(css).toContain('body.modo-alto-contraste .custom-button.custom-button--outline');
   });
 });
+
+describe("ordem responsiva das ações", () => {
+  test("formulários e confirmação exibem a ação principal antes de voltar no celular", () => {
+    const css = fonte("src/app/globals.css");
+    expect(css).toMatch(/\.action-row\.action-row-form,\s*\.orientacoes-acoes\s*\{\s*flex-direction: column-reverse/);
+    for (const caminho of [
+      "src/components/auth/LoginForm.tsx",
+      "src/app/cadastro/page.tsx",
+      "src/components/ocorrencias/EditarOcorrencia.tsx",
+      "src/components/ocorrencias/FormularioOcorrencia.tsx",
+      "src/components/ocorrencias/AcoesMinhaOcorrencia.tsx",
+      "src/components/admin/GerenciarOcorrencias.tsx",
+      "src/components/notificacoes/PainelNotificacoes.tsx",
+    ]) expect(fonte(caminho)).toContain("action-row action-row-form");
+    expect(css).toContain(".action-row-form > :last-child { margin-left: auto; }");
+  });
+  test("cadastro em etapas e filtros administrativos priorizam avanço no celular", () => {
+    const wizard = fonte("src/components/RegistroPetFinal.module.css");
+    expect(wizard).toMatch(/\.acoesEtapa,\s*\.navegacaoEtapa\s*\{\s*flex-direction: column-reverse/);
+    expect(fonte("src/components/admin/GerenciarOcorrencias.module.css")).toMatch(/\.acoesFiltro > button\[type="submit"\]\s*\{\s*order: -1/);
+    expect(fonte("src/components/chat/CaixaEntrada.tsx")).toContain("action-row action-row-navigation");
+  });
+});

@@ -38,7 +38,7 @@ export default function PainelNotificacoes({ administrativo = false }: { adminis
   }
   return <main className="site-wrap pagina-notificacoes">
     <div className="form-heading"><span className="eyebrow">Sua conta</span><h1>NOTIFICAÇÕES</h1></div>
-    <div className="action-row">
+    <div className="action-row action-row-form">
       <CustomButton href={prefixo + "/mensagens"} variant="gray">Ver conversas</CustomButton>
       <CustomButton type="button" variant="green" disabled={salvando||!avisos.some(a=>!a.lida)}
         onClick={()=>void marcar()}>MARCAR TODAS COMO LIDAS</CustomButton>

@@ -9,7 +9,7 @@ export default async function MinhaContaAdmin() {
   return <AdminShell nome={usuario.nome} titulo="MINHA CONTA">
     <section className="form-panel">
       <h2>{usuario.nome}</h2><p><strong>E-mail:</strong> {usuario.email}</p>
-      <div className="action-row">
+      <div className="action-row action-row-navigation">
         <CustomButton href="/admin" variant="gray">Voltar ao painel administrativo</CustomButton>
         <CustomButton href="/admin/mensagens" variant="orange">Minhas conversas</CustomButton>
         <CustomButton href="/admin/notificacoes" variant="outline">Notificações</CustomButton>
