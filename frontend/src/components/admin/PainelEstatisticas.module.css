@@ -47,12 +47,6 @@
   box-shadow: 0 0 0 3px rgba(52, 136, 136, 0.18);
 }
 
-.notaDados {
-  margin: 0 0 20px;
-  color: #64748b;
-  font-size: 0.9rem;
-}
-
 .gridKpis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
@@ -207,23 +201,3 @@
     gap: 8px;
   }
 }
-
-.legenda {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-bottom: 20px;
-}
-
-.legenda .notaDados { margin: 0; flex: 1 1 280px; }
-.legenda .notaDados:last-child { text-align: right; }
-.descricaoKpi {
-  margin: 9px 0 0;
-  max-width: 28ch;
-  color: #475569;
-  font-size: 0.85rem;
-  line-height: 1.45;
-}
-@media (max-width: 800px) { .legenda .notaDados:last-child { text-align: left; } }

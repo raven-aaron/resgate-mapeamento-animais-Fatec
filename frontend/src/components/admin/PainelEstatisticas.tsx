@@ -103,25 +103,18 @@ export default function PainelEstatisticas() {
 
       {erro && <p className="note note-warning" role="alert">{erro}</p>}
       {carregando && <p role="status">Carregando estatísticas...</p>}
-      {!carregando && !erro && <>
-        <div className={styles.legenda}>
-          <p className={styles.notaDados}>Base: ocorrências aprovadas e não excluídas, de acordo com os filtros selecionados.</p>
-          <p className={styles.notaDados}>Período pela data da ocorrência (perda ou encontro). Indicadores com zero registros são ocultados.</p>
+      {!carregando && !erro && (erroIntervalo ? (
+        <p role="status" className={styles.semResultados}>{erroIntervalo}</p>
+      ) : (
+        <div className={styles.gridKpis} aria-label="Indicadores das ocorrências filtradas">
+          {indicadores.map(card => <article key={card.id} className={styles.cardKpi}>
+            <p className={styles.valorKpi}>{card.valor}</p>
+            <h2 className={styles.tituloKpi}>{card.titulo}</h2>
+          </article>)}
         </div>
-        {erroIntervalo ? <p role="status" className={styles.semResultados}>{erroIntervalo}</p> : total === 0 ? (
-          <p role="status" className={styles.semResultados}>Nenhuma ocorrência aprovada para os filtros selecionados.</p>
-        ) : (
-          <div className={styles.gridKpis} aria-label="Indicadores das ocorrências filtradas">
-            {indicadores.map(card => <article key={card.id} className={styles.cardKpi}>
-              <p className={styles.valorKpi}>{card.valor}</p>
-              <h2 className={styles.tituloKpi}>{card.titulo}</h2>
-              <p className={styles.descricaoKpi}>{card.descricao}</p>
-            </article>)}
-          </div>
-        )}
-      </>}
+      ))}
 
-      {!carregando && !erro && !erroIntervalo && total > 0 &&
+      {!carregando && !erro && !erroIntervalo &&
       <div className={styles.containerGraficos}>
         <section className={styles.cardGrafico}>
           <h2 className={styles.tituloGrafico}>Distribuição por espécie</h2>
@@ -139,7 +132,7 @@ export default function PainelEstatisticas() {
           </div>
         </section>
         <section className={styles.cardGrafico}>
-          <h2 className={styles.tituloGrafico}>Ocorrências por bairro (Votorantim) — 5 principais</h2>
+          <h2 className={styles.tituloGrafico}>Ocorrências por bairro (Votorantim)</h2>
           <div className={styles.listaBairros}>
             {rankingBairros.length
               ? rankingBairros.map(([bairro, quantidade]) => (

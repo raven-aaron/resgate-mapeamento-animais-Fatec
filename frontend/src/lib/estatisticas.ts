@@ -63,12 +63,11 @@ export function filtrarEstatisticas<T extends Registro>(registros: readonly T[],
 
 export function indicadoresEstatisticas(registros: readonly Registro[]) {
   const aprovadas = registros.filter(item => item.status_aprovacao === "APROVADO");
-  const contar = (teste: (item: Registro) => boolean) => aprovadas.filter(teste).length;
+  const perdidos = aprovadas.filter(item => item.tipo === "PERDIDO").length;
+  const encontrados = aprovadas.filter(item => item.tipo === "ENCONTRADO").length;
   return [
-    { id: "total", titulo: "Total de ocorrências aprovadas", descricao: "Registros aprovados pela equipe, independentemente da situação do caso.", valor: aprovadas.length },
-    { id: "perdidos", titulo: "Animais perdidos em busca", descricao: "Ocorrências de animais perdidos que ainda estão abertas.", valor: contar(item => item.tipo === "PERDIDO" && item.status_caso === "ABERTO") },
-    { id: "encontrados", titulo: "Animais encontrados com caso aberto", descricao: "Registros de animais encontrados cuja ocorrência ainda está aberta.", valor: contar(item => item.tipo === "ENCONTRADO" && item.status_caso === "ABERTO") },
-    { id: "resolvidos", titulo: "Ocorrências resolvidas", descricao: "Registros aprovados com situação resolvida.", valor: contar(item => item.status_caso === "RESOLVIDO") },
-    { id: "encerrados", titulo: "Ocorrências encerradas", descricao: "Registros aprovados encerrados sem classificação de resolvido.", valor: contar(item => item.status_caso === "ENCERRADO") },
-  ].filter(card => card.valor > 0);
+    { id: "perdidos", titulo: "Animais perdidos", valor: perdidos },
+    { id: "encontrados", titulo: "Animais encontrados", valor: encontrados },
+    { id: "total", titulo: "Total de animais", valor: perdidos + encontrados },
+  ];
 }

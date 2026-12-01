@@ -27,13 +27,15 @@ describe("Estatísticas administrativas", () => {
       expect(filtrarEstatisticas(dados, { ...intervalo, fim }, hoje)).toEqual([]);
     }
   });
-  test("filtros combinam espécie, tipo e aprovação; cards zerados somem", () => {
+  test("filtros combinam espécie, tipo e aprovação; três indicadores permanecem visíveis", () => {
     const dados = [item(hoje), item(hoje, "ENCONTRADO", "ABERTO", "Gato"), item(hoje, "PERDIDO", "RESOLVIDO"), item(hoje, "PERDIDO", "ENCERRADO"), item(hoje, "PERDIDO", "ABERTO", "Gato", "PENDENTE")];
     const todos = filtrarEstatisticas(dados, filtros, hoje);
-    expect(indicadoresEstatisticas(todos).map(c => [c.id, c.valor])).toEqual([["total",4],["perdidos",1],["encontrados",1],["resolvidos",1],["encerrados",1]]);
+    expect(indicadoresEstatisticas(todos).map(c => [c.id, c.valor])).toEqual([["perdidos",3],["encontrados",1],["total",4]]);
     const perdidos = filtrarEstatisticas(dados, { ...filtros, tipo: "perdido", especie: "cachorro" }, hoje);
-    expect(indicadoresEstatisticas(perdidos).map(c => c.id)).toEqual(["total","perdidos","resolvidos","encerrados"]);
-    expect(indicadoresEstatisticas(filtrarEstatisticas(dados, { ...filtros, tipo: "encontrado", especie: "cachorro" }, hoje))).toEqual([]);
+    expect(indicadoresEstatisticas(perdidos).map(c => [c.id, c.valor])).toEqual([["perdidos",3],["encontrados",0],["total",3]]);
+    const encontrados = filtrarEstatisticas(dados, { ...filtros, tipo: "encontrado" }, hoje);
+    expect(indicadoresEstatisticas(encontrados).map(c => [c.id, c.valor])).toEqual([["perdidos",0],["encontrados",1],["total",1]]);
+    expect(indicadoresEstatisticas(filtrarEstatisticas(dados, { ...filtros, tipo: "encontrado", especie: "cachorro" }, hoje)).map(c => [c.id, c.valor])).toEqual([["perdidos",0],["encontrados",0],["total",0]]);
   });
   test("data de referência respeita o fuso de Votorantim", () => {
     expect(hojeVotorantim(new Date("2026-12-02T01:00:00Z"))).toBe("2026-12-01");
