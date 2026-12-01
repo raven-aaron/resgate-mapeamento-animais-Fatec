@@ -51,6 +51,7 @@ export default function FormularioOcorrencia() {
   const [fotos, setFotos] = useState<File[]>([]);
   const [previas, setPrevias] = useState<string[]>([]);
   const [erroFotos, setErroFotos] = useState("");
+  const bloqueioEnvio = useRef(false);
   const urlsPrevias = useRef<string[]>([]);
   const versaoCep = useRef(0);
 
@@ -133,7 +134,8 @@ export default function FormularioOcorrencia() {
   }
 
   async function enviarRegistro() {
-    if (!revisao || !endereco || !localizacao || !orientacoesLidas || enviando || registro) return;
+    if (!revisao || !endereco || !localizacao || !orientacoesLidas || bloqueioEnvio.current || enviando || registro !== null) return;
+    bloqueioEnvio.current = true;
     setEnviando(true);
     setErroEnvio("");
     setPrecisaLogin(false);
@@ -179,9 +181,32 @@ export default function FormularioOcorrencia() {
         setErroEnvio(error instanceof Error ? error.message : "Falha ao enviar o cadastro.");
       }
     } finally {
+      if (idCriado !== null) {
+        urlsPrevias.current.forEach(url => URL.revokeObjectURL(url));
+        urlsPrevias.current = [];
+        setFotos([]);
+        setPrevias([]);
+      }
+      bloqueioEnvio.current = false;
       setEnviando(false);
     }
   }
+
+  if (registro !== null) return (
+    <main className="form-shell cadastro-pet">
+      <section className="form-panel" aria-live="polite">
+        <h1>REGISTRO ENVIADO</h1>
+        <div className="note" role="status">
+          <strong>Solicitação nº {registro} recebida com sucesso.</strong>
+          {erroEnvio ? <p role="alert" className="note note-warning">{erroEnvio}</p> : <p>Em análise.</p>}
+        </div>
+        <div className="action-row action-row-form">
+          <CustomButton href="/resgate" variant="gray">VOLTAR AO RESGATE</CustomButton>
+          <CustomButton href="/minhas-ocorrencias" variant="green">ACOMPANHAR MINHAS OCORRÊNCIAS</CustomButton>
+        </div>
+      </section>
+    </main>
+  );
 
   return (
     <main className="form-shell cadastro-pet">
@@ -353,7 +378,7 @@ export default function FormularioOcorrencia() {
             </label>
           </div>
 
-          <div className="action-row">
+          <div className="action-row action-row-form">
             <CustomButton href="/" variant="red">CANCELAR</CustomButton>
             <CustomButton variant="green" type="submit">REVISAR CADASTRO</CustomButton>
           </div>
@@ -380,26 +405,16 @@ export default function FormularioOcorrencia() {
             <div><dt>Localização no mapa</dt><dd>Região aproximada de {endereco?.bairro} definida pelo CEP</dd></div>
             <div><dt>Observações</dt><dd>{descricao || "Não informadas"}</dd></div>
           </dl>
-          {registro ? (
-            <div className="note" role="status">
-              <strong>Solicitação nº {registro} recebida com sucesso.</strong>
-              {erroEnvio ? <p role="alert" className="note note-warning">{erroEnvio}</p> : <p>Em análise.</p>}
-              <CustomButton href="/minhas-ocorrencias" variant="green">ACOMPANHAR MINHAS OCORRÊNCIAS</CustomButton>
-            </div>
-          ) : (
-            <>
-              {erroEnvio && <p role="alert" className="note note-warning">{erroEnvio}</p>}
-              {precisaLogin && <div className="action-row"><CustomButton href="/login" variant="gray">ENTRAR</CustomButton><CustomButton href="/cadastro" variant="green">CRIAR CONTA</CustomButton></div>}
-              <div className="action-row">
-                <CustomButton type="button" disabled={enviando} onClick={() => { setOrientacoesLidas(false); setConfirmacaoAberta(true); }}>
-                  ENVIAR PARA ANÁLISE
-                </CustomButton>
-              </div>
-            </>
-          )}
+          {erroEnvio && <p role="alert" className="note note-warning">{erroEnvio}</p>}
+          {precisaLogin && <div className="action-row"><CustomButton href="/login" variant="gray">ENTRAR</CustomButton><CustomButton href="/cadastro" variant="green">CRIAR CONTA</CustomButton></div>}
+          <div className="action-row">
+            <CustomButton type="button" disabled={enviando} onClick={() => { setOrientacoesLidas(false); setConfirmacaoAberta(true); }}>
+              ENVIAR PARA ANÁLISE
+            </CustomButton>
+          </div>
         </section>}
       </form>
-      {confirmacaoAberta && !registro && (
+      {confirmacaoAberta && (
         <div className="orientacoes-overlay" role="presentation">
           <section role="dialog" aria-modal="true" aria-labelledby="orientacoes-titulo" aria-describedby="orientacoes-descricao" className="orientacoes-modal" onKeyDown={evento => { if (evento.key === "Escape" && !enviando) setConfirmacaoAberta(false); }}>
             <div className="orientacoes-topo"><span className="orientacoes-simbolo" aria-hidden="true">!</span><span>Antes de continuar</span></div>

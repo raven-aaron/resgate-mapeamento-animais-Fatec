@@ -201,7 +201,7 @@ export default function EditarOcorrencia({dados,racas,cores,fotosIniciais}:{dado
         {sucessoFoto&&<p role="status" className="note">{sucessoFoto}</p>}
       </section>
       {erro&&<p className="note note-warning" role="alert">{erro}</p>}
-      <div className="action-row">
+      <div className="action-row action-row-form">
         <CustomButton href="/minhas-ocorrencias" variant="red">CANCELAR</CustomButton>
         <CustomButton type="submit" variant="green" disabled={enviando}>{enviando?"Salvando...":"SALVAR E ENVIAR PARA ANÁLISE"}</CustomButton>
       </div>

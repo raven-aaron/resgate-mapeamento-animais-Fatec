@@ -12,7 +12,7 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-type PerfilMenu = "verificando" | "visitante" | "cidadao" | "administrador" | "indisponivel";
+type PerfilMenu = "verificando" | "visitante" | "cidadao" | "indisponivel";
 type ItemMenu = { href: string; label: string };
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
@@ -26,20 +26,10 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     const verificarSessao = async () => {
       if (ativo) setPerfil("verificando");
       try {
-        const [respostaCidadao, respostaAdmin] = await Promise.all([
-          fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" }),
-          fetch("/api/auth/admin/me", { cache: "no-store", credentials: "same-origin" }),
-        ]);
-        if (!respostaCidadao.ok || !respostaAdmin.ok) {
-          throw new Error("Não foi possível consultar a sessão.");
-        }
+        const respostaCidadao = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        if (!respostaCidadao.ok) throw new Error("Não foi possível consultar a sessão.");
         const cidadao = await respostaCidadao.json() as { usuario?: { id: number } | null };
-        const admin = await respostaAdmin.json() as { usuario?: { adminResgate: boolean } | null };
-        if (ativo) {
-          setPerfil(cidadao.usuario
-            ? "cidadao"
-            : admin.usuario?.adminResgate === true ? "administrador" : "visitante");
-        }
+        if (ativo) setPerfil(cidadao.usuario ? "cidadao" : "visitante");
       } catch {
         if (ativo) setPerfil("indisponivel");
       }
@@ -68,29 +58,18 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
       { href: "/minha-conta", label: "Meu perfil" },
       { href: "/minhas-ocorrencias", label: "Minhas ocorrências" },
     );
-  } else if (perfil === "administrador") {
-    itens.push(
-      { href: "/admin", label: "Painel administrativo" },
-      { href: "/admin/solicitacoes", label: "Aprovar ocorrências" },
-    );
   }
-
-  if (perfil === "administrador") {
-    // A API restringe o cadastro administrativo a animais encontrados.
-    itens.push({ href: "/admin/cadastro-animal", label: "Cadastrar animal encontrado" });
-  } else {
-    itens.push(
-      { href: "/registro-pet-perdido", label: "Cadastrar animal perdido" },
-      { href: "/registro-pet-encontrado", label: "Cadastrar animal encontrado" },
-    );
-  }
+  itens.push(
+    { href: "/registro-pet-perdido", label: "Cadastrar animal perdido" },
+    { href: "/registro-pet-encontrado", label: "Cadastrar animal encontrado" },
+  );
 
   itens.push(
     { href: "/mapa", label: "Ver animais no mapa" },
     { href: "/animais", label: "Ver animais em cartazes" },
   );
 
-  if (perfil === "cidadao" || perfil === "administrador") {
+  if (perfil === "cidadao") {
     itens.push(
       { href: "/mensagens", label: "Minhas conversas" },
       { href: "/notificacoes", label: "Notificações" },

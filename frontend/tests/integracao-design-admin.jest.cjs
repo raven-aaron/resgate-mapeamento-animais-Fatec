@@ -23,7 +23,7 @@ describe("Integração do design administrativo da Bianca", () => {
     const shell = fonte("src/components/admin/AdminShell.tsx");
     for (const rota of [
       "/admin/solicitacoes", "/admin/ocorrencias", "/admin/estatisticas",
-      "/admin/mapa-termico", "/admin/usuarios", "/mensagens", "/notificacoes",
+      "/admin/mapa-termico", "/admin/usuarios", "/admin/mensagens", "/admin/notificacoes",
     ]) expect(menu).toContain(rota);
     expect(shell).toContain('LogoutButton administrativo destino="/admin/login"');
     expect(shell).toContain("inert={!menuAberto}");

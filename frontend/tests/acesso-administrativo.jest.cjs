@@ -7,17 +7,17 @@ function fonte(relativo) {
   return readFileSync(join(__dirname, "..", relativo), "utf8");
 }
 
-describe("Acesso administrativo fora da interface pública", () => {
+describe("Acesso administrativo separado da autenticação pública", () => {
   test("o endereço de entrada do cidadão não oferece seleção administrativa", () => {
     const entrada = fonte("src/app/entrar/page.tsx");
     expect(entrada).toContain('redirect("/login")');
     expect(entrada).not.toContain("/admin/login");
   });
 
-  test("o formulário de login público não revela link de administração", () => {
+  test("o formulário de login público continua próprio e o footer oferece acesso administrativo", () => {
     const login = fonte("src/app/login/page.tsx");
     expect(login).not.toContain('href="/admin/login"');
-    expect(fonte("src/components/layout/SiteChrome.tsx")).not.toContain('href="/admin/login"');
+    expect(fonte("src/components/Footer/Footer.tsx")).toContain('href="/admin/login"');
   });
 
   test("a rota direta de administração mantém formulário próprio e evita indexação", () => {

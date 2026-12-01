@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
-import { usuarioAtual, administradorAtual } from "../../../lib/auth";
+import { usuarioDoContexto } from "../../../lib/auth";
 import { mesmaOrigem } from "../../../lib/seguranca";
 import { listarConversas, buscarOcorrenciaParaContato, iniciarConversa } from "../../../models/conversas";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const usuario = (await usuarioAtual()) ?? (await administradorAtual());
+    const usuario = await usuarioDoContexto(request);
     if (!usuario) return NextResponse.json({ erro: "Entre na sua conta.", login: true }, { status: 401 });
     const conversas = await listarConversas(usuario.id);
     return NextResponse.json({ conversas }, { headers: { "Cache-Control": "no-store" } });
@@ -19,7 +19,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!mesmaOrigem(request)) return NextResponse.json({ erro: "Origem inválida." }, { status: 403 });
-  const usuario = (await usuarioAtual()) ?? (await administradorAtual());
+  const usuario = await usuarioDoContexto(request);
   if (!usuario) return NextResponse.json({ erro: "Entre para iniciar uma conversa.", login: true }, { status: 401 });
   try {
     if (Number(request.headers.get("content-length") || 0) > 1000) return NextResponse.json({ erro: "Dados inválidos." }, { status: 413 });

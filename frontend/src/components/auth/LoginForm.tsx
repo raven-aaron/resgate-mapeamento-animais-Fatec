@@ -18,6 +18,7 @@ export default function LoginForm({ admin = false }: { admin?: boolean }) {
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (carregando) return;
     setCarregando(true);
     setErro("");
     try {
@@ -54,9 +55,9 @@ export default function LoginForm({ admin = false }: { admin?: boolean }) {
           <label className="form-field login-persistencia"><input type="checkbox" checked={manterConectado} onChange={e=>setManterConectado(e.target.checked)} /> Manter conectado</label>
         </>}
         {erro && <p role="alert" className="note note-warning" style={{marginTop:18}}>{erro}</p>}
-        <div className="action-row">
-          <CustomButton type="submit" disabled={carregando}>{carregando ? "Autenticando..." : "ENTRAR"}</CustomButton>
+        <div className="action-row action-row-form">
           <CustomButton href="/" variant="gray">Voltar</CustomButton>
+          <CustomButton type="submit" disabled={carregando}>{carregando ? "Autenticando..." : "ENTRAR"}</CustomButton>
         </div>
         {!admin && <p style={{marginTop:22}}>Ainda não possui conta? <Link href={"/cadastro?retorno="+encodeURIComponent(retorno)} style={{color:"var(--cor-verde-agua)",fontWeight:700}}>Cadastre-se</Link> · <Link href="/recuperar-senha" style={{color:"var(--cor-verde-agua)",fontWeight:700}}>Esqueci minha senha</Link></p>}
       </form>

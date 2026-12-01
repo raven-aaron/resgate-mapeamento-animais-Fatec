@@ -6,13 +6,14 @@ import styles from "./Chat.module.css";
 type Mensagem={id:number;conteudo:string;data:string;remetente:number;autor:string};
 type Conversa={id:number;ocorrencia:number;animal:string|null;tipo:string;interlocutor:string;situacao:string;podeEnviar:boolean};
 type Dados={conversa:Conversa;mensagens:Mensagem[];meuId:number};
-export default function SalaConversa({id}:{id:number}){
+export default function SalaConversa({id, administrativo = false}:{id:number; administrativo?:boolean}){
+  const prefixo = administrativo ? "/admin" : "";
   const [dados,setDados]=useState<Dados|null>(null);
   const [texto,setTexto]=useState("");
   const [erro,setErro]=useState("");
   const [enviando,setEnviando]=useState(false);
   const buscar=useCallback(async(signal?:AbortSignal)=>{
-    const resposta=await fetch("/api/conversas/"+id+"/mensagens",{signal,cache:"no-store"});
+    const resposta=await fetch("/api/conversas/"+id+"/mensagens",{signal,cache:"no-store",headers: administrativo ? {"X-Resgate-Perfil":"administrador"} : undefined});
     const corpo=await resposta.json() as Dados & {erro?:string};
     if(!resposta.ok)throw new Error(corpo.erro||"Erro na conversa.");
     if(!signal?.aborted){
@@ -22,7 +23,7 @@ export default function SalaConversa({id}:{id:number}){
         const ultimaExibida=corpo.mensagens.at(-1)?.id;
         if(ultimaExibida){
           const leitura=await fetch("/api/conversas/"+id+"/mensagens",{
-            method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json"},
+            method:"PATCH",credentials:"same-origin",headers:{"Content-Type":"application/json",...(administrativo ? {"X-Resgate-Perfil":"administrador"} : {})},
             body:JSON.stringify({ateId:ultimaExibida}),
           });
           if(!leitura.ok)throw new Error("Não foi possível confirmar a leitura das mensagens.");
@@ -30,7 +31,7 @@ export default function SalaConversa({id}:{id:number}){
         window.dispatchEvent(new Event("resgate-notificacoes"));
       }
     }
-  },[id]);
+  },[id,administrativo]);
   useEffect(()=>{
     const controlador=new AbortController();
     async function sincronizar(){
@@ -55,7 +56,7 @@ export default function SalaConversa({id}:{id:number}){
     if(!texto.trim()||enviando)return;
     setEnviando(true);setErro("");
     try{
-      const resposta=await fetch("/api/conversas/"+id+"/mensagens",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({conteudo:texto})});
+      const resposta=await fetch("/api/conversas/"+id+"/mensagens",{method:"POST",headers:{"Content-Type":"application/json",...(administrativo ? {"X-Resgate-Perfil":"administrador"} : {})},body:JSON.stringify({conteudo:texto})});
       const corpo=await resposta.json();
       if(!resposta.ok)throw new Error(corpo.erro||"Falha ao enviar mensagem.");
       setTexto("");
@@ -66,10 +67,10 @@ export default function SalaConversa({id}:{id:number}){
   return <main className={styles.pagina}>
     <div className="form-heading">
       <div className={styles.linksNavegacao}>
-        <Link href="/mensagens">← Minhas conversas</Link>
-        <Link href="/minha-conta">Meu perfil</Link>
+        <Link href={prefixo + "/mensagens"}>← Minhas conversas</Link>
+        <Link href={prefixo + "/minha-conta"}>Meu perfil</Link>
       </div>
-      <span className="eyebrow">Área do usuário</span>
+      <span className="eyebrow">{administrativo ? "Área administrativa" : "Área do usuário"}</span>
       <h1>CHAT DO RESGATE</h1>
     </div>
     {erro&&<p role="alert" className="note note-warning">{erro}</p>}

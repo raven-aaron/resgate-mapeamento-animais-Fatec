@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent, type FocusEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Container, Form } from "react-bootstrap";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -80,10 +81,17 @@ const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, 
 export default function RegistroPetFinal({
   tipo,
   styles,
+  administrativo = false,
 }: {
   tipo: TipoOcorrencia;
   styles: Record<string, string>;
+  administrativo?: boolean;
 }) {
+  const router = useRouter();
+  const bloqueioEnvio = useRef(false);
+  const bloqueioEtapa = useRef(false);
+  const [versaoFotos, setVersaoFotos] = useState(0);
+  const cabecalhos = administrativo ? { "X-Resgate-Perfil": "administrador" } : undefined;
   const [etapa, setEtapa] = useState(1);
   const [endereco, setEndereco] = useState<EnderecoViaCep | null>(null);
   const [cepConsultado, setCepConsultado] = useState("");
@@ -162,7 +170,7 @@ export default function RegistroPetFinal({
         // do limite de 4,5 MB das funções da Vercel.
         const resultado = await solicitarApi<{ id: number; mensagem: string }>(
           "/api/ocorrencias",
-          { method: "POST", body: formulario },
+          { method: "POST", body: formulario, headers: cabecalhos },
         );
         idCriado = resultado.id;
         for (const foto of fotosSelecionadas) {
@@ -170,14 +178,14 @@ export default function RegistroPetFinal({
           dadosFoto.append("fotos", foto);
           await solicitarApi<{ ok: boolean }>(
             `/api/ocorrencias/${resultado.id}/fotos`,
-            { method: "POST", body: dadosFoto },
+            { method: "POST", body: dadosFoto, headers: cabecalhos },
           );
         }
         setRegistroCriado(resultado.id);
       } catch (error) {
         if (idCriado !== null) {
           setRegistroCriado(idCriado);
-          setErroEnvio("A ocorrência foi criada, mas uma foto não pôde ser enviada. Abra Minhas ocorrências para completar as fotos.");
+          setErroEnvio("A ocorrência foi criada, mas uma foto não pôde ser enviada. Não envie o cadastro novamente.");
           return;
         }
         if (error instanceof ErroApi && error.status === 401) setPrecisaLogin(true);
@@ -269,6 +277,9 @@ export default function RegistroPetFinal({
   }
 
   async function validarEtapaAtual() {
+    if (bloqueioEtapa.current || bloqueioEnvio.current || registroCriado !== null) return;
+    bloqueioEtapa.current = true;
+    try {
     const campos = camposPorEtapa[etapa];
     await formik.setTouched({
       ...formik.touched,
@@ -278,9 +289,14 @@ export default function RegistroPetFinal({
     if (campos.some((campo) => Boolean(erros[campo]))) return;
     if (etapa === 2 && !(await consultarCep(formik.values.cep))) return;
     setEtapa((atual) => Math.min(atual + 1, 3));
+    } finally { bloqueioEtapa.current = false; }
   }
 
   async function validarEEnviar() {
+    if (etapa < 3) { await validarEtapaAtual(); return; }
+    if (bloqueioEnvio.current || bloqueioEtapa.current || registroCriado !== null) return;
+    bloqueioEnvio.current = true;
+    try {
     await formik.setTouched({
       nome: true,
       especie: true,
@@ -300,11 +316,12 @@ export default function RegistroPetFinal({
     }
     if (erros.data || erros.confirmarPrivacidade || erros.situacaoLarTemporario) return;
     await formik.submitForm();
+    } finally { bloqueioEnvio.current = false; }
   }
 
-  function cancelarCadastro() {
-    if (formik.dirty && !window.confirm("Cancelar o cadastro? Os dados preenchidos serão perdidos.")) return;
+  function limparCadastro() {
     formik.resetForm();
+    setVersaoFotos(v => v + 1);
     setEtapa(1);
     setEndereco(null);
     setCepConsultado("");
@@ -312,6 +329,19 @@ export default function RegistroPetFinal({
     setErroCep("");
     setErroEnvio("");
     setPrecisaLogin(false);
+  }
+
+  function cancelarCadastro() {
+    if (bloqueioEnvio.current || bloqueioEtapa.current || registroCriado !== null) return;
+    if (formik.dirty && !window.confirm("Cancelar o cadastro? Os dados preenchidos serão perdidos.")) return;
+    limparCadastro();
+  }
+
+  function concluirCadastro() {
+    limparCadastro();
+    setRegistroCriado(null);
+    router.replace(administrativo ? "/admin/ocorrencias" : "/minhas-ocorrencias");
+    router.refresh();
   }
 
   const tipoTexto = tipo === "PERDIDO" ? "PERDIDO" : "ENCONTRADO";
@@ -460,7 +490,7 @@ export default function RegistroPetFinal({
               </Form.Group>
             )}
             <div className={wizard.larguraTotal}>
-              <UploadFotoPet controlId="petFoto" label="Fotos do animal" aoMudar={(arquivos) => void formik.setFieldValue("fotos", arquivos)} />
+              <UploadFotoPet key={versaoFotos} controlId="petFoto" label="Fotos do animal" aoMudar={(arquivos) => void formik.setFieldValue("fotos", arquivos)} />
             </div>
             <Form.Group className={`mb-3 ${wizard.larguraTotal}`} controlId="observacoes">
               <Form.Label className={wizard.rotuloCampo}>Observações adicionais</Form.Label>
@@ -479,34 +509,30 @@ export default function RegistroPetFinal({
 
         {erroEnvio && <p role="alert" className="text-danger">{erroEnvio}</p>}
         {precisaLogin && (
-          <p>Entre na sua conta para enviar o cadastro. <Link href={`/login?retorno=${encodeURIComponent(formularioDestino)}`}>Acessar login</Link></p>
+          <p>Entre na sua conta para enviar o cadastro. <Link href={administrativo ? "/admin/login?retorno=%2Fadmin%2Fcadastro-animal" : `/login?retorno=${encodeURIComponent(formularioDestino)}`}>Acessar login</Link></p>
         )}
-        <div className={`${styles.containerBotoes} ${wizard.acoesEtapa}`}>
-          {etapa < 3 ? (
-            <div className={styles.wrapperBtn}>
-              <CustomButton type="button" variant="green" onClick={() => void validarEtapaAtual()}>PRÓXIMO</CustomButton>
-            </div>
-          ) : (
-            <div className={styles.wrapperBtn}>
-              <CustomButton type="submit" variant="green" disabled={formik.isSubmitting}>
+        <div className={wizard.acoesEtapa}>
+          <div>
+            <CustomButton type="button" variant="red" onClick={cancelarCadastro} disabled={formik.isSubmitting || registroCriado !== null}>CANCELAR</CustomButton>
+          </div>
+          <div className={wizard.navegacaoEtapa}>
+            {etapa > 1 && <CustomButton type="button" variant="gray" onClick={() => setEtapa(atual => Math.max(atual - 1, 1))} disabled={formik.isSubmitting || registroCriado !== null}>VOLTAR</CustomButton>}
+            {etapa < 3 ? (
+              <CustomButton type="button" variant="green" onClick={() => void validarEtapaAtual()} disabled={cepCarregando}>PRÓXIMO</CustomButton>
+            ) : (
+              <CustomButton type="submit" variant="green" disabled={formik.isSubmitting || registroCriado !== null}>
                 {formik.isSubmitting ? "ENVIANDO..." : "SALVAR"}
               </CustomButton>
-            </div>
-          )}
-          {etapa > 1 && <div className={styles.wrapperBtn}>
-            <CustomButton type="button" variant="gray" onClick={() => setEtapa((atual) => Math.max(atual - 1, 1))}>VOLTAR</CustomButton>
-          </div>}
-          <div className={styles.wrapperBtn}>
-            <CustomButton type="button" variant="red" onClick={cancelarCadastro}>CANCELAR</CustomButton>
+            )}
           </div>
         </div>
       </Form>
       <ModalSucesso
         exibir={registroCriado !== null}
-        aoFechar={() => setRegistroCriado(null)}
+        aoFechar={concluirCadastro}
         titulo={erroEnvio ? "CADASTRO CRIADO, FOTO PENDENTE" : "REGISTRO ENVIADO"}
         mensagem={erroEnvio
-          ? `A ocorrência #${registroCriado ?? ""} foi criada, mas a fotografia não foi salva. Entre em Minhas ocorrências, clique em Editar dados e tente enviar a foto novamente.`
+          ? `A ocorrência #${registroCriado ?? ""} foi criada, mas uma fotografia não foi salva. Não envie o cadastro novamente. ${administrativo ? "Confira o registro na administração." : "Entre em Minhas ocorrências, clique em Editar dados e tente enviar a foto novamente."}`
           : `A ocorrência #${registroCriado ?? ""} foi enviada para análise. Ela aparecerá no mapa após aprovação.`}
       />
     </Container>

@@ -22,6 +22,7 @@ function LoginFormFinal() {
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (enviando) return;
     setErro("");
     setEnviando(true);
     try {

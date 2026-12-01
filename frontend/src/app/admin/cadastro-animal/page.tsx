@@ -11,6 +11,6 @@ export default async function CadastroAnimalAdministrativo() {
   if (!usuario?.adminResgate) redirect("/admin/login");
 
   return <AdminShell nome={usuario.nome} titulo="CADASTRO DE ANIMAL">
-    <RegistroPetFinal tipo="ENCONTRADO" styles={styles} />
+    <RegistroPetFinal tipo="ENCONTRADO" styles={styles} administrativo />
   </AdminShell>;
 }

@@ -11,9 +11,9 @@ describe("hierarquia visual das ações de cadastro", () => {
     const fonteRegistro = fonte("src/components/RegistroPetFinal.tsx");
     expect(fonte("src/app/registro-pet-perdido/page.tsx")).toContain('tipo="PERDIDO"');
     expect(fonte("src/app/registro-pet-encontrado/page.tsx")).toContain('tipo="ENCONTRADO"');
-    expect(fonteRegistro).toContain('variant="green" disabled={formik.isSubmitting}');
+    expect(fonteRegistro).toContain('variant="green" disabled={formik.isSubmitting || registroCriado !== null}');
     expect(fonteRegistro).toContain('variant="gray" onClick={() => setEtapa(');
-    expect(fonteRegistro).toContain('variant="red" onClick={cancelarCadastro}>CANCELAR');
+    expect(fonteRegistro).toContain('variant="red" onClick={cancelarCadastro} disabled=');
     expect(fonteRegistro).toContain('formik.dirty && !window.confirm(');
   });
 
@@ -55,11 +55,11 @@ describe("auditoria transversal de botões: navegação, ação e estado", () =>
     const perfil = fonte("src/app/minha-conta/page.tsx");
     const inbox = fonte("src/components/chat/CaixaEntrada.tsx");
     const logout = fonte("src/components/auth/LogoutButton.tsx");
-    expect(perfil).toContain('href="/admin" variant="gray">Voltar ao painel administrativo');
+    expect(fonte("src/app/admin/minha-conta/page.tsx")).toContain('href="/admin" variant="gray">Voltar ao painel administrativo');
     expect(perfil).toContain('href="/minhas-ocorrencias" variant="orange"');
     expect(perfil).toContain('href="/notificacoes" variant="outline"');
-    expect(inbox).toContain('href="/minha-conta" variant="gray">VOLTAR AO PERFIL');
-    expect(inbox).toContain('href="/notificacoes" variant="orange">NOTIFICAÇÕES');
+    expect(inbox).toContain('href={prefixo + "/minha-conta"} variant="gray">VOLTAR AO PERFIL');
+    expect(inbox).toContain('href={prefixo + "/notificacoes"} variant="orange">NOTIFICAÇÕES');
     expect(inbox).toContain('variant={!somenteNaoLidas?"green":"outline"}');
     expect(inbox).toContain('variant={somenteNaoLidas?"green":"outline"}');
     expect(logout).toContain('disabled={saindo} variant="red"');

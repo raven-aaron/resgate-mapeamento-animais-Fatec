@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { usuarioAtual, administradorAtual } from "../../../../../lib/auth";
+import { usuarioDoContexto } from "../../../../../lib/auth";
 import { mesmaOrigem } from "../../../../../lib/seguranca";
 import { ErroArmazenamento } from "../../../../../lib/storage-fotos";
 import { adicionarFotosOcorrencia, removerFotoOcorrencia } from "../../../../../models/fotos-ocorrencia";
@@ -23,7 +23,7 @@ function extensaoImagem(bytes: Uint8Array) {
 
 export async function POST(request: Request, contexto: Contexto) {
   if (!mesmaOrigem(request)) return err("Origem não permitida.", 403);
-  const usuario = (await usuarioAtual()) ?? (await administradorAtual());
+  const usuario = await usuarioDoContexto(request);
   if (!usuario) return err("Entre na sua conta.", 401);
   const { id: valor } = await contexto.params;
   if (!formatoId.test(valor)) return err("Identificador inválido.", 400);
@@ -53,7 +53,7 @@ export async function POST(request: Request, contexto: Contexto) {
 
 export async function DELETE(request: Request, contexto: Contexto) {
   if (!mesmaOrigem(request)) return err("Origem não permitida.", 403);
-  const usuario = (await usuarioAtual()) ?? (await administradorAtual());
+  const usuario = await usuarioDoContexto(request);
   if (!usuario) return err("Entre na sua conta.", 401);
   const { id: valor } = await contexto.params;
   if (!formatoId.test(valor)) return err("Identificador inválido.", 400);

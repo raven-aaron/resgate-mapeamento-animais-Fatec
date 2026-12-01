@@ -17,6 +17,7 @@ export default function Footer() {
                 <Link href="#" className={styles.linkItem}>Ser Voluntário</Link>
                 <Link href="#" className={styles.linkItem}>Doar</Link>
                 <Link href="#" className={styles.linkItem}>Contato</Link>
+                <Link href="/admin/login" className={styles.linkItem}>Acesso administrativo</Link>
               </div>
               
               <div className={styles.detalhesContato}>
