@@ -353,7 +353,7 @@ export default function FormularioOcorrencia() {
             </label>
           </div>
 
-          <div className="action-row">
+          <div className="action-row action-row-form">
             <CustomButton href="/" variant="red">CANCELAR</CustomButton>
             <CustomButton variant="green" type="submit">REVISAR CADASTRO</CustomButton>
           </div>

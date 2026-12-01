@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { usuarioAtual, administradorAtual } from "../../../lib/auth";
+import { usuarioDoContexto } from "../../../lib/auth";
 import { mesmaOrigem } from "../../../lib/seguranca";
 import { consultarNotificacoes, marcarNotificacoesLidas } from "../../../models/notificacoes";
 
 export const runtime = "nodejs";
 
-export async function GET() {
-  const usuario = (await usuarioAtual()) ?? (await administradorAtual());
+export async function GET(request: Request) {
+  const usuario = await usuarioDoContexto(request);
   if (!usuario) return NextResponse.json({ erro: "Entre na sua conta." }, { status: 401 });
   try {
     const resultado = await consultarNotificacoes(usuario.id);
@@ -19,7 +19,7 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   if (!mesmaOrigem(request)) return NextResponse.json({ erro: "Origem não permitida." }, { status: 403 });
-  const usuario = (await usuarioAtual()) ?? (await administradorAtual());
+  const usuario = await usuarioDoContexto(request);
   if (!usuario) return NextResponse.json({ erro: "Entre na sua conta." }, { status: 401 });
   try {
     const data = await request.json() as { id?: number; todas?: boolean };

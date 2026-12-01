@@ -37,8 +37,8 @@ export const modulosMenuAdmin: ModuloMenuAdmin[] = [
         label: "Cadastrar animal encontrado",
         icone: "addCircle",
       },
-      { href: "/mensagens", label: "Mensagens recebidas", icone: "mail" },
-      { href: "/notificacoes", label: "Notificações", icone: "clock" },
+      { href: "/admin/mensagens", label: "Mensagens recebidas", icone: "mail" },
+      { href: "/admin/notificacoes", label: "Notificações", icone: "clock" },
     ],
   },
 ];

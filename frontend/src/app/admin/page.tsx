@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import AtualizarPainelAdmin from "../../components/admin/AtualizarPainelAdmin";
 import AdminShell from "../../components/admin/AdminShell";
 import CardAdmin, { SecaoCards } from "../../components/admin/CardAdminResumo";
 import { administradorAtual } from "../../lib/auth";
@@ -16,6 +17,7 @@ export default async function AdminPage() {
 
   return (
     <AdminShell nome={usuario.nome} titulo="PAINEL GERAL">
+      <AtualizarPainelAdmin />
       <SecaoCards titulo="Acesso rápido" variante="acesso">
         <CardAdmin
           variante="acesso"

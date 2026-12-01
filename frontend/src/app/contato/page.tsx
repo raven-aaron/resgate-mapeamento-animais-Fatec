@@ -63,7 +63,7 @@ export default function Contato() {
                 className={styles.textareaContato}
                 placeholder="Digite Aqui..."
                 value={mensagem}
-                onChange={(e) => setMensagem(e.target.value)}
+                onChange={(e) => { setMensagem(e.target.value); setAviso(""); }}
                 required
               ></textarea>
 

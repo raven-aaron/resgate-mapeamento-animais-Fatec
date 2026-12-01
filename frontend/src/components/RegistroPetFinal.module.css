@@ -98,9 +98,20 @@
 }
 
 .acoesEtapa {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 24px;
+}
+
+.navegacaoEtapa {
+  display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  align-items: center;
+  gap: 15px;
+  margin-left: auto;
 }
 
 /* mobile: ajustes do formulário */
@@ -141,16 +152,15 @@
     align-items: center;
   }
 
-  .acoesEtapa {
-    justify-content: stretch;
+  .acoesEtapa, .navegacaoEtapa {
     gap: 10px;
   }
 
-  .acoesEtapa > div {
-    flex: 1 1 42%;
+  .navegacaoEtapa {
+    flex: 1 1 auto;
   }
 
-  .acoesEtapa :global(.custom-button) {
-    width: 100%;
+  .navegacaoEtapa :global(.custom-button) {
+    flex: 1 1 auto;
   }
 }

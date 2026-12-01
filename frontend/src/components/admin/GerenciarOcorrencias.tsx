@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import type { Ocorrencia } from "../../lib/tipos";
 import AppIcon from "../AppIcon";
 import CustomButton from "../CustomButton";
@@ -32,6 +33,7 @@ const filtrosIniciais: Filtros = {
 };
 
 export default function GerenciarOcorrencias({ status }: { status: "PENDENTE" | "TODAS" }) {
+  const router = useRouter();
   const [ocorrencias, setOcorrencias] = useState<Ocorrencia[]>([]);
   const [totalOcorrencias, setTotalOcorrencias] = useState(0);
   const [pagina, setPagina] = useState(1);
@@ -144,9 +146,10 @@ export default function GerenciarOcorrencias({ status }: { status: "PENDENTE" | 
   const ultimoResultado = Math.min(pagina * 10, totalOcorrencias);
 
   async function confirmar() {
-    if (!confirmacao) return;
+    if (!confirmacao || aguardando.current) return;
     const motivoDecisao = confirmacao.acao === "OCULTAR" ? motivoOcultacao : motivo;
     if (confirmacao.acao !== "APROVAR" && !motivoDecisao) return;
+    aguardando.current = true;
     setEnviando(true);
     setErro("");
     setSucesso("");
@@ -162,10 +165,12 @@ export default function GerenciarOcorrencias({ status }: { status: "PENDENTE" | 
       setConfirmacao(null);
       setMotivo("");
       setMotivoOcultacao("");
+      router.refresh();
       await carregar();
     } catch (error) {
       setErro(error instanceof Error ? error.message : "Falha de moderação.");
     } finally {
+      aguardando.current = false;
       setEnviando(false);
     }
   }
@@ -277,13 +282,13 @@ export default function GerenciarOcorrencias({ status }: { status: "PENDENTE" | 
             </label>
           </div>
           <div className={styles.acoesFiltro}>
-            <CustomButton type="submit" fullWidth>APLICAR FILTROS</CustomButton>
-            <CustomButton type="button" variant="gray" fullWidth onClick={() => {
+                        <CustomButton type="button" variant="gray" fullWidth onClick={() => {
               setPagina(1);
               setFiltros(filtrosIniciais);
               setFiltrosTemporarios(filtrosIniciais);
               setFiltroAberto(false);
             }}>LIMPAR FILTROS</CustomButton>
+            <CustomButton type="submit" fullWidth>APLICAR FILTROS</CustomButton>
           </div>
         </form>
       </section>
@@ -302,9 +307,9 @@ export default function GerenciarOcorrencias({ status }: { status: "PENDENTE" | 
             {motivosOcultacao.map((opcao) => <option key={opcao} value={opcao}>{opcao}</option>)}
           </select>
         </label>}
-        <div className="action-row">
+        <div className="action-row action-row-form">
+                    <CustomButton type="button" variant="gray" disabled={enviando} onClick={() => { setConfirmacao(null); setMotivo(""); setMotivoOcultacao(""); }}>CANCELAR</CustomButton>
           <CustomButton type="button" variant={confirmacao.acao === "APROVAR" ? "green" : "red"} disabled={enviando || (confirmacao.acao === "REJEITAR" && motivo.trim().length < 5) || (confirmacao.acao === "OCULTAR" && !motivoOcultacao)} onClick={() => void confirmar()}>{enviando ? "Salvando..." : "CONFIRMAR"}</CustomButton>
-          <CustomButton type="button" variant="gray" disabled={enviando} onClick={() => { setConfirmacao(null); setMotivo(""); setMotivoOcultacao(""); }}>CANCELAR</CustomButton>
         </div>
       </section>
     </div>}

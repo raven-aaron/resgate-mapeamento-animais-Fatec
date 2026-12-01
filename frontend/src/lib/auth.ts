@@ -26,7 +26,6 @@ export async function compararSenha(senha:string,hash:string){
 function hashToken(token:string){return createHash("sha256").update(token).digest("hex");}
 
 export async function criarSessao(idUsuario:number,manterConectado=true,perfil:Perfil="cidadao"){
-  await encerrarSessao(perfil==="cidadao"?"administrador":"cidadao");
   const persistente=perfil==="cidadao"&&manterConectado;
   const duracaoSegundos=persistente?DIAS_LONGOS*24*3600:HORAS*3600;
   const jar=await cookies();
@@ -60,9 +59,11 @@ async function consultarSessao(perfil:Perfil):Promise<UsuarioSessao|null>{
 }
 export async function usuarioAtual():Promise<UsuarioSessao|null>{return consultarSessao("cidadao");}
 export async function administradorAtual():Promise<UsuarioSessao|null>{
-  const administrador=await consultarSessao("administrador");
-  if(!administrador?.adminResgate)return null;
-  const cidadao=await consultarSessao("cidadao");
-  if(cidadao&&(cidadao.id!==administrador.id||!cidadao.adminResgate))return null;
-  return administrador;
+  return consultarSessao("administrador");
+}
+
+// O contexto escolhe o cookie; a permissão administrativa continua validada no servidor.
+export async function usuarioDoContexto(request: Request): Promise<UsuarioSessao|null> {
+  return request.headers.get("X-Resgate-Perfil") === "administrador"
+    ? administradorAtual() : usuarioAtual();
 }

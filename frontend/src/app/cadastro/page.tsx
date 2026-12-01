@@ -18,6 +18,7 @@ function CadastroFormulario() {
   const [salvando, setSalvando] = useState(false);
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (salvando) return;
     setErro("");
     if (senha !== confirmacao) { setErro("As senhas informadas não coincidem."); return; }
     setSalvando(true);
@@ -45,7 +46,7 @@ function CadastroFormulario() {
           <label className="form-field">Confirmar senha<input type="password" required minLength={10} maxLength={128} autoComplete="new-password" value={confirmacao} onChange={e=>setConfirmacao(e.target.value)}/></label>
         </div>
         {erro && <p className="note note-warning" role="alert">{erro}</p>}
-        <div className="action-row"><CustomButton type="submit" disabled={salvando}>{salvando?"Cadastrando...":"CRIAR CONTA"}</CustomButton><CustomButton href={"/login?retorno="+encodeURIComponent(retorno)} variant="gray">Já tenho conta</CustomButton></div>
+        <div className="action-row action-row-form"><CustomButton href={"/login?retorno="+encodeURIComponent(retorno)} variant="gray">Já tenho conta</CustomButton><CustomButton type="submit" disabled={salvando}>{salvando?"Cadastrando...":"CRIAR CONTA"}</CustomButton></div>
       </form>
     </FormPage>
   );

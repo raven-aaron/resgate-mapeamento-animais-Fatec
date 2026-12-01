@@ -29,15 +29,8 @@ export default function IdentificacaoConectada() {
         return;
       }
 
-      const respostaAdmin = await fetch("/api/auth/admin/me", {
-        cache: "no-store",
-        credentials: "same-origin",
-        signal,
-      });
-      if (!respostaAdmin.ok) throw new Error("Não foi possível verificar a sessão administrativa.");
-      const dadosAdmin = await respostaAdmin.json() as { usuario: Usuario | null };
       if (idConsulta !== consultaAtual.current) return;
-      setIdentidade(dadosAdmin.usuario ? { nome: dadosAdmin.usuario.nome, href: "/admin" } : null);
+      setIdentidade(null);
       setErro("");
     } catch (error) {
       if (signal?.aborted || idConsulta !== consultaAtual.current) return;

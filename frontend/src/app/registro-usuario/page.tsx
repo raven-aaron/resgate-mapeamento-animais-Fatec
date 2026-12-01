@@ -26,6 +26,7 @@ function RegistroUsuarioForm() {
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if (enviando) return;
     setErro("");
     if (formData.senha !== formData.confirmarSenha) {
       setErro("As senhas não coincidem.");

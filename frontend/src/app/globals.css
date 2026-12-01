@@ -530,3 +530,9 @@ body.modo-alto-contraste .edicao-contexto {background:#292929;color:#fff;border-
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }
+
+/* Ações de formulário: cancelamento separado da confirmação. */
+.action-row-form { justify-content: space-between; }
+@media (min-width: 601px) {
+  .action-row-form > :last-child { margin-left: auto; }
+}

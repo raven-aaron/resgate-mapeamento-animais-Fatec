@@ -127,7 +127,7 @@ export default function AdminShell({
         <nav className={styles.menuLinks}>{renderMenu("desktop")}</nav>
         <div className={styles.menuAcoes}>
           <p>
-            Conectado com: <Link href="/minha-conta">{nome}</Link>
+            Conectado com: <Link href="/admin/minha-conta">{nome}</Link>
           </p>
           <CustomButton href="/" variant="admin" fullWidth>
             <AppIcon name="logout" />
@@ -163,7 +163,7 @@ export default function AdminShell({
         <div className={styles.mobileMenuActions}>
           <p>
             Conectado com:{" "}
-            <Link href="/minha-conta" onClick={() => setMenuAberto(false)}>
+            <Link href="/admin/minha-conta" onClick={() => setMenuAberto(false)}>
               {nome}
             </Link>
           </p>
@@ -187,7 +187,7 @@ export default function AdminShell({
             <span>Painel Administrativo</span>
           </div>
           <span className={styles.cabecalhoAdmSaudacao}>
-            Olá, <Link href="/minha-conta">{nome}</Link>
+            Olá, <Link href="/admin/minha-conta">{nome}</Link>
           </span>
         </header>
 
