@@ -8,13 +8,20 @@ export default function ContatoUsuario({ocorrencia}:{ocorrencia:number}){
   const [erro,setErro]=useState("");
   const [abrindo,setAbrindo]=useState(false);
   async function conversar(){
+    if (abrindo) return;
     setAbrindo(true);
     setErro("");
     try{
+      const retorno="/login?retorno="+encodeURIComponent("/ocorrencias/"+ocorrencia);
+      const sessao=await fetch("/api/auth/me",{cache:"no-store",credentials:"same-origin"});
+      if(sessao.status===401){router.push(retorno);return;}
+      if(!sessao.ok)throw new Error("Não foi possível verificar sua sessão.");
+      const atual=await sessao.json() as {usuario?:{id:number}|null};
+      if(!atual.usuario){router.push(retorno);return;}
       const resposta=await fetch("/api/conversas",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ocorrencia})});
       const dados=await resposta.json() as {id?:unknown;erro?:string;login?:boolean;proprietario?:boolean};
       if(resposta.status===401||dados.login){
-        router.push("/login?retorno="+encodeURIComponent("/ocorrencias/"+ocorrencia));
+        router.push(retorno);
         return;
       }
       if(!resposta.ok)throw new Error(dados.erro||"Não foi possível abrir a conversa.");
