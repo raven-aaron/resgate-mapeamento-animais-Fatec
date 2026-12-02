@@ -104,7 +104,6 @@
     background: rgba(255, 255, 255, 0.1);
 }
 
-/* mobile: ajustes do rodapé */
 @media (max-width: 900px) {
     .gridTopo {
         flex-direction: column;
@@ -119,7 +118,6 @@
     }
 }
 
-/* mobile: ajustes do rodapé */
 @media (max-width: 520px) {
     .container {
         padding: 0 16px;

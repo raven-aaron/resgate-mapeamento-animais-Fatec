@@ -55,7 +55,6 @@
     object-fit: cover;
 }
 
-/* mobile: ajustes da página inicial */
 @media (max-width: 900px) {
     .container {
         padding: 42px 18px;
@@ -82,7 +81,6 @@
     }
 }
 
-/* mobile: ajustes da página inicial */
 @media (max-width: 480px) {
     .container {
         padding: 32px 14px;

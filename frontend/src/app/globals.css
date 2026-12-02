@@ -190,7 +190,6 @@ body.modo-alto-contraste .custom-button.custom-button--green:hover:not(:disabled
 body.modo-alto-contraste .custom-button.custom-button--outline { background: #151515; color: #fff; border-color: #fff; }
 body.modo-alto-contraste .custom-button.custom-button--outline:hover:not(:disabled) { background: #323232; color: #fff; }
 body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: #eee; }
-/* mobile: ajustes globais de largura */
 @media (max-width: 768px) {
   .form-shell { margin-top: 28px; }
   .form-panel { padding: 20px; }
@@ -203,7 +202,6 @@ body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: 
   }
 }
 
-/* mobile: ajustes globais de largura */
 @media (max-width: 390px) {
   .site-wrap,
   .form-shell,
@@ -235,9 +233,7 @@ body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: 
 .corpo-cartao h3 { font-size:23px; margin:10px 0; color:var(--cor-escuro); }
 .corpo-cartao p { font-size:14px; color:var(--cor-cinza); line-height:1.5; }
 .corpo-cartao .action { margin-top:10px; }
-/* mobile: ajustes globais */
 @media (max-width:950px) { .filtros-publicos {grid-template-columns:repeat(2,minmax(0,1fr));}.cards-ocorrencias {grid-template-columns:repeat(2,minmax(0,1fr));} }
-/* mobile: ajustes globais */
 @media (max-width:620px) { .filtros-publicos {grid-template-columns:1fr;}.cards-ocorrencias{grid-template-columns:1fr;} }
 
 
@@ -263,12 +259,9 @@ body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: 
 .admin-barra { display:grid;grid-template-columns:150px 1fr 35px;gap:12px;align-items:center;padding:14px 0; }
 .admin-barra div { height:18px;border-radius:10px;background:#d5f1ef;overflow:hidden; }
 .admin-barra i { background:var(--cor-laranja);height:100%;display:block;border-radius:10px; }
-/* mobile: ajustes globais */
 @media(max-width:900px){.admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr));}}
-/* mobile: ajustes globais */
 @media(max-width:600px){.admin-cartao{grid-template-columns:1fr;}.admin-cartao>img,.admin-sem-foto{width:100%;height:200px;}.admin-kpis{grid-template-columns:1fr;}.admin-barra{grid-template-columns:95px 1fr 28px;}}
 
-/* mobile: ajustes globais */
 .filtros-admin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 22px;}@media(max-width:650px){.filtros-admin{grid-template-columns:1fr;}}
 
 
@@ -294,7 +287,6 @@ body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: 
 .form-field small { line-height:1.5; }
 .action-row > :is(a,button) { max-width:100%; }
 .mapa-publico { max-width:100%; }
-/* mobile: ajustes globais */
 @media (max-width: 900px) {
   .site-wrap,
   .form-shell,
@@ -309,7 +301,6 @@ body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: 
     padding-top: 42px;
   }
 }
-/* mobile: ajustes globais */
 @media(max-width:700px) {
   body { -webkit-tap-highlight-color: transparent; }
   .form-heading h1 { overflow-wrap:anywhere; }
@@ -335,7 +326,6 @@ body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: 
     min-height: 46px;
   }
 }
-/* mobile: ajustes globais */
 @media(max-width:390px) {
  .form-shell,.site-wrap { width:calc(100% - 24px); }
  .form-panel { padding:17px 14px; }
@@ -353,7 +343,6 @@ body.modo-alto-contraste .area-upload-foto { background: #181818; border-color: 
    min-height: 42px;
  }
 }
-/* mobile: ajustes globais */
 @media(prefers-reduced-motion:reduce) {
  .action,.cartao-ocorrencia {transition:none!important;}
 }
@@ -422,7 +411,6 @@ body.modo-alto-contraste .etapas-cadastro span {color:#fff;border-color:#ccc;}
 body.modo-alto-contraste .pet-form-section-title p {color:#ddd;}
 body.modo-alto-contraste .regiao-confirmada,
 body.modo-alto-contraste .observacao-envio {background:#262626;color:#fff;border-color:#fff;}
-/* mobile: ajustes globais */
 @media(max-width:780px) {
   .cadastro-pet {width:calc(100% - 28px);margin-top:26px;}
   .cadastro-pet-painel {padding:22px 20px;}
@@ -433,7 +421,6 @@ body.modo-alto-contraste .observacao-envio {background:#262626;color:#fff;border
   .etapas-cadastro span:nth-child(-n+2) {border-bottom:1px solid #e8eeeb;}
   .pet-form-section-title:not(:first-child) {padding-top:23px;}
 }
-/* mobile: ajustes globais */
 @media(max-width:450px) {
   .cadastro-pet {width:calc(100% - 20px);}
   .cadastro-pet-painel {padding:20px 14px;}
@@ -460,7 +447,6 @@ body.modo-alto-contraste .observacao-envio {background:#262626;color:#fff;border
 }
 .regiao-publica-card strong {display:block;font-weight:800;font-size:16px;line-height:1.4;}
 .regiao-publica-card p {margin:8px 0 0;font-size:13px;line-height:1.65;color:#44695c;}
-/* mobile: ajustes globais */
 @media(max-width:520px){
  .regiao-publica-card {padding:16px 14px;gap:12px;}
  .regiao-publica-simbolo {flex-basis:38px;width:38px;height:38px;font-size:22px;}
@@ -478,7 +464,6 @@ body.modo-alto-contraste .regiao-publica-card p {color:#fff;}
 .edicao-contexto strong {font-size:16px;}
 .edicao-contexto span {display:block;font-size:14px;margin-top:5px;}
 .edicao-contexto p {font-size:13px;line-height:1.6;margin:12px 0 0;}
-/* mobile: ajustes globais */
 @media(max-width:550px){
  .meus-controles-botoes {flex-direction:column;align-items:stretch;}
  .meus-controles-botoes .custom-button {width:100%;}
@@ -497,7 +482,6 @@ body.modo-alto-contraste .edicao-contexto {background:#292929;color:#fff;border-
 .aviso-item p{margin:5px 0;line-height:1.55;}
 .aviso-item small{color:#5e6d65;font-size:12px;}
 .aviso-acoes{display:flex;gap:8px;flex-wrap:wrap;}
-/* mobile: ajustes globais */
 @media(max-width:680px){.aviso-item{flex-direction:column;align-items:stretch;padding:15px;}.aviso-acoes{justify-content:flex-start;}}
 
 .edicao-fotos{margin:25px 0;border-top:1px solid #d2e2db;padding-top:20px;}
@@ -521,12 +505,10 @@ body.modo-alto-contraste .edicao-contexto {background:#292929;color:#fff;border-
 .paginacao-usuarios-admin a.atual{background:var(--cor-verde-petroleo);color:#fff;}
 .paginacao-usuarios-admin a.desabilitada{color:#94a3b8;pointer-events:none;}
 .paginacao-usuarios-admin a:focus-visible{outline:2px solid var(--cor-verde-petroleo);outline-offset:2px;}
-/* mobile: ajustes globais */
 @media(max-width:680px){.filtros-usuarios-admin .form-field{max-width:none;min-width:100%;}}
 
 /* Acessibilidade e movimentação reduzida */
 :where(button,a,input,select,textarea):focus-visible{outline:3px solid #176b59;outline-offset:3px;}
-/* mobile: ajustes globais */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }

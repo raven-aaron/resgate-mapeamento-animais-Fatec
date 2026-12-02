@@ -253,7 +253,6 @@
     font-size: 20px;
 }
 
-/* mobile: ajustes do cabeçalho */
 @media (max-width: 768px) {
     .containerFluid {
         width: 100%;
@@ -328,7 +327,6 @@
     }
 }
 
-/* mobile: ajustes do cabeçalho */
 @media (max-width: 480px) {
     .cabecalho {
         padding: 12px 0;

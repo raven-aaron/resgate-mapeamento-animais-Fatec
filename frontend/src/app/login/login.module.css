@@ -94,7 +94,6 @@
     text-transform: uppercase;
 }
 
-/* mobile: ajustes do formulário */
 @media (max-width: 520px) {
     .container {
         padding: 16px;

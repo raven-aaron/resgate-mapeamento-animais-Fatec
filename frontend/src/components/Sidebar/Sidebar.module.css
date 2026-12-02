@@ -84,7 +84,6 @@
     border-bottom: 1px solid #eee;
 }
 
-/* mobile: ajustes do menu principal */
 @media (max-width: 768px) {
     .overlay {
         inset: 0;
@@ -145,7 +144,6 @@
     }
 }
 
-/* mobile: ajustes do menu principal */
 @media (max-width: 360px) {
     .sidebar {
         width: 100vw;

@@ -146,7 +146,6 @@
   z-index: 1000; 
 }
 
-/* mobile: ajustes do mapa */
 @media (max-width: 640px) {
   .card-mapa-interno {
     width: 140px;
@@ -172,7 +171,6 @@
   }
 }
 
-/* mobile: ajustes do mapa */
 @media (max-width: 420px) {
   .card-mapa-interno {
     width: 124px;

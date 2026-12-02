@@ -118,7 +118,6 @@
   width: 100%;
 }
 
-/* mobile: ajustes da página */
 @media (max-width: 968px) {
   .contatoWrapper {
     grid-template-columns: 1fr;
@@ -126,7 +125,6 @@
   }
 }
 
-/* mobile: ajustes da página */
 @media (max-width: 760px) {
   .tituloPagina {
     font-size: 2rem;
