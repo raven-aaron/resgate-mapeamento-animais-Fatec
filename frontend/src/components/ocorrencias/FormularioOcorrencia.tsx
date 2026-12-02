@@ -20,8 +20,7 @@ function hojeLocal() {
 
 export default function FormularioOcorrencia() {
   const parametros = useSearchParams();
-  // A URL é a fonte única da seleção. Assim, título, campos e endereço
-  // permanecem sincronizados mesmo ao navegar entre perdido/encontrado.
+  // O tipo da ocorrência vem da URL.
   const tipo: Tipo = parametros.get("tipo") === "ENCONTRADO" ? "ENCONTRADO" : "PERDIDO";
 
   const [especie, setEspecie] = useState("");

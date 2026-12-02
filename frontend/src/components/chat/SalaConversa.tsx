@@ -18,7 +18,7 @@ export default function SalaConversa({id, administrativo = false}:{id:number; ad
     if(!resposta.ok)throw new Error(corpo.erro||"Erro na conversa.");
     if(!signal?.aborted){
       setDados(corpo);
-      // Não consumir mensagens de uma aba em segundo plano.
+      // Marca como lidas apenas mensagens exibidas.
       if(document.visibilityState==="visible"&&document.hasFocus()){
         const ultimaExibida=corpo.mensagens.at(-1)?.id;
         if(ultimaExibida){

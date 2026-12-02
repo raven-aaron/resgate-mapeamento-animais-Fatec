@@ -41,8 +41,7 @@ export async function listarOcorrenciasPublicas(filtros = "") {
 export async function listarOcorrenciasAdministrativas(status = "TODAS") {
   const ocorrencias: Ocorrencia[] = [];
   let pagina = 1;
-  // A API de moderação é paginada. Estatísticas e mapa precisam de todas as páginas.
-  // Não usar apenas os 10 primeiros registros como se fossem a base inteira.
+  // Percorre todas as páginas da API administrativa.
   for (;;) {
     const resultado = await solicitarApi<{ ocorrencias: Ocorrencia[]; total: number; pagina: number }>(
       `/api/admin/ocorrencias?status=${encodeURIComponent(status)}&pagina=${pagina}`,

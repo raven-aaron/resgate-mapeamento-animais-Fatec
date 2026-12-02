@@ -103,8 +103,7 @@ export default function MapaPublico({ ocorrencias }: { ocorrencias: Ocorrencia[]
       marker.bindPopup(conteudo,{maxWidth:270,minWidth:180});
       marcadores.current.push(marker);
     }
-    // Enquadra todos os bairros no primeiro carregamento, sem retirar o zoom manual
-    // escolhido pelo visitante quando os filtros mudam.
+    // Ajusta o mapa apenas no primeiro carregamento.
     if(!enquadrouPontos.current && pontosVisiveis.length>1){
       m.fitBounds(pontosVisiveis,{padding:[28,28],maxZoom:13});
       enquadrouPontos.current=true;

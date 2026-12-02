@@ -28,7 +28,6 @@ export default function LoginForm({ admin = false }: { admin?: boolean }) {
       });
       const resultado = await resposta.json();
       if (!resposta.ok) throw new Error(resultado.erro || "Falha ao entrar.");
-      // Confirma que o navegador recebeu o cookie antes de acessar páginas protegidas.
       const sessao = await fetch(admin?"/api/auth/admin/me":"/api/auth/me", { cache: "no-store", credentials: "same-origin" });
       const atual = await sessao.json() as { usuario?: { id: number } | null };
       if (!sessao.ok || !atual.usuario) throw new Error("Não foi possível confirmar a sessão. Confira se os cookies estão habilitados.");

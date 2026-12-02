@@ -62,7 +62,7 @@ export async function administradorAtual():Promise<UsuarioSessao|null>{
   return consultarSessao("administrador");
 }
 
-// O contexto escolhe o cookie; a permissão administrativa continua validada no servidor.
+// Seleciona a sessão conforme o perfil.
 export async function usuarioDoContexto(request: Request): Promise<UsuarioSessao|null> {
   return request.headers.get("X-Resgate-Perfil") === "administrador"
     ? administradorAtual() : usuarioAtual();
