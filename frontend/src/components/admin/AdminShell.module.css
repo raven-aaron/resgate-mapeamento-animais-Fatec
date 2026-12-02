@@ -158,7 +158,7 @@
   border-right: 1px solid #fff;
 }
 
-/* ===== Mobile: botão "Menu ADM" + menu lateral deslizante ===== */
+/* Menu mobile */
 @media (max-width: 768px) {
   .area {
     grid-template-columns: 1fr;

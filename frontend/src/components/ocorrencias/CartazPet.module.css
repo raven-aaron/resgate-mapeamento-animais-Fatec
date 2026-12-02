@@ -22,10 +22,8 @@
 .avisoAdm {background:#fff3e1;border:1px solid #f8cc91;color:#684620;padding:13px 18px;border-radius:12px;margin-bottom:20px;line-height:1.5; }
 .voltar { margin-top:10px; }
 .voltar a { color:var(--cor-verde-agua);font-weight:750; }
-/* mobile: ajustes dos cards */
 @media(max-width:780px){.hero{grid-template-columns:1fr;padding:24px;}.detalhes{grid-template-columns:1fr;gap:12px;padding:30px 12px;}.galeria img,.semFoto{height:275px;}}
 
-/* mobile: ajustes dos cards */
 @media(max-width:480px){
   .cartaz {width:calc(100% - 20px);margin:20px auto 32px;}
   .hero {padding:21px 15px;border-radius:14px;gap:20px;}
